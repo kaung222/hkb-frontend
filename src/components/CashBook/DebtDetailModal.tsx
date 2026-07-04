@@ -36,6 +36,7 @@ const DebtDetailsModal: React.FC<DebtDetailsModalProps> = ({
         placeholder="Enter paid amount"
         value={paidAmount}
         onChange={(e) => setPaidAmount(Number(e.target.value))}
+        onWheel={(e) => e.currentTarget.blur()}
       />
       <button onClick={onClose}>Close</button>
       <button onClick={() => onSave({ ...debtDetail, paid: paidAmount })}>

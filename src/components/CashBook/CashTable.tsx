@@ -82,6 +82,7 @@ const CashTable: React.FC<CashTableProps> = ({ cash, updateCashDetail }) => {
                         onBlur={(e) =>
                           handleEdit(item, "generalExpense", +e.target.value)
                         }
+                        onWheel={(e) => e.currentTarget.blur()}
                         className="w-full text-center"
                       />
                     </TableCell>
@@ -92,6 +93,7 @@ const CashTable: React.FC<CashTableProps> = ({ cash, updateCashDetail }) => {
                         onBlur={(e) =>
                           handleEdit(item, "adjust", +e.target.value)
                         }
+                        onWheel={(e) => e.currentTarget.blur()}
                         className="w-full text-center"
                       />
                     </TableCell>

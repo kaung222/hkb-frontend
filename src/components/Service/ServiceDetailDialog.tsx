@@ -316,7 +316,8 @@ export function EditServiceDialog({
     mutate(
       {
         ...values,
-        price: values.price,
+        paidAmount: values.condition !== "ပြင်ရ" ? 0 : values.paidAmount,
+        price: values.condition !== "ပြင်ရ" ? 0 : values.price,
         //@ts-expect-error
         serviceRetrun:
           values.serviceRetrun == "yes"
