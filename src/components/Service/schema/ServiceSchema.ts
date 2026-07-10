@@ -44,7 +44,7 @@ export const AddServiceSchema = z.object({
       return val;
     }, z.number())
     .optional(),
-  serviceRetrun: z.string().optional(),
+  // serviceRetrun: z.string().optional(),
   leftToPay: z.string().optional(),
   items: z
     .array(
@@ -72,9 +72,9 @@ export const AddServiceSchema = z.object({
 
 export type AddServiceValuesType = z.infer<typeof AddServiceSchema>;
 
-export type AddServicePayloadType = Omit<
-  AddServiceValuesType,
-  "serviceReturn"
-> & {
-  serviceReturn: boolean | string;
-};
+// export type AddServicePayloadType = Omit<
+//   AddServiceValuesType,
+//   "serviceReturn"
+// > & {
+//   serviceReturn: boolean | string;
+// };

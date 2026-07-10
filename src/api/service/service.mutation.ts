@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "../api";
 import { ErrorResponse } from "@/types/response";
 import {
-  AddServicePayloadType,
+  // AddServicePayloadType,
   AddServiceValuesType,
 } from "@/components/Service/schema/ServiceSchema";
 import { formatDate } from "date-fns";
@@ -10,8 +10,8 @@ import { formatDate } from "date-fns";
 const queryKey = ["GetServices"];
 export const useAddServiceMutation = () => {
   const queryClient = useQueryClient();
-  return useMutation<any, ErrorResponse, AddServicePayloadType>({
-    mutationFn: async (data: AddServicePayloadType) => {
+  return useMutation<any, ErrorResponse, AddServiceValuesType>({
+    mutationFn: async (data: AddServiceValuesType) => {
       return api.post(`services`, data).then((res) => res.data);
     },
     onSuccess: async () => {
@@ -54,8 +54,8 @@ export const useDeleteService = () => {
 
 export const useUpdateService = (id: number) => {
   const queryClient = useQueryClient();
-  return useMutation<any, ErrorResponse, AddServicePayloadType>({
-    mutationFn: async (data: AddServicePayloadType) =>
+  return useMutation<any, ErrorResponse, AddServiceValuesType>({
+    mutationFn: async (data: AddServiceValuesType) =>
       await api
         .patch(`/services/` + id, {
           ...data,

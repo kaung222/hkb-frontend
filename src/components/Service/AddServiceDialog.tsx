@@ -209,17 +209,12 @@ export function AddServiceDialog() {
       }
     }) || [];
 
-  const handleAddService = (values: AddServiceValuesType) => {
+  const handleAddService = (values: any) => {
     mutate(
       {
         ...values,
         price: Number(values.price),
-        serviceReturn:
-          values.serviceRetrun == "yes"
-            ? true
-            : values.serviceRetrun == "no"
-              ? false
-              : undefined,
+
         supplier: values.supplier,
         items: spareParts.map((field) => ({
           //@ts-ignore

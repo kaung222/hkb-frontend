@@ -321,13 +321,6 @@ export function EditServiceDialog({
         ...values,
         // paidAmount: values.condition !== "ပြင်ရ" ? 0 : values.paidAmount,
         // price: values.condition !== "ပြင်ရ" ? 0 : values.price,
-        //@ts-expect-error
-        serviceRetrun:
-          values.serviceRetrun == "yes"
-            ? true
-            : values.serviceRetrun == "no"
-              ? false
-              : undefined,
         items: spareParts.map((item) => ({
           name: item.name,
           price: item.price,
