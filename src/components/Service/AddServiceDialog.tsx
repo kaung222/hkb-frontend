@@ -137,14 +137,13 @@ export function AddServiceDialog() {
   const [branch, setBranch] = useState<Branch>();
   const { data: branches } = useGerBraches();
 
-  console.log(branch, "branch");
   const initialState = {
     code: `${Math.floor(100000 + Math.random() * 900000)}`,
     username: "",
     branchId: currentUser?.branchId?.toString(),
     brand: "",
     color: "",
-    condition: "",
+    condition: "fixable",
     dueDate: formatDate(new Date(), "yyyy-MM-dd"),
     error: "",
     imeiNumber: "",
@@ -428,9 +427,9 @@ export function AddServiceDialog() {
                   currentUser?.role !== "reception"
                 }
                 options={[
-                  { label: "ပြင်ရ", value: "ပြင်ရ" },
-                  { label: "ပြင်မရ", value: "ပြင်မရ" },
-                  { label: "မပြင်တော့ပါ", value: "မပြင်တော့ပါ" },
+                  { label: "ပြင်ရ", value: "fixable" },
+                  { label: "ပြင်မရ", value: "unfixable" },
+                  { label: "မပြင်တော့ပါ", value: "cancelled" },
                 ]}
               />
               <ServiceInput

@@ -219,7 +219,10 @@ export function EditServiceDialog({
 
   console.log(form.formState.errors);
   useEffect(() => {
-    if (form.watch("condition") === "မပြင်တော့ပါ") {
+    if (
+      form.watch("condition") === "cancelled" ||
+      form.watch("condition") === "unfixable"
+    ) {
       form.setValue("paidAmount", 0);
     }
   }, [form.watch("condition")]);
@@ -640,9 +643,9 @@ export function EditServiceDialog({
                   defaultValue={currentServiceDetail.condition}
                   control={form.control}
                   options={[
-                    { label: "ပြင်ရ", value: "ပြင်ရ" },
-                    { label: "ပြင်မရ", value: "ပြင်မရ" },
-                    { label: "မပြင်တော့ပါ", value: "မပြင်တော့ပါ" },
+                    { label: "ပြင်ရ", value: "fixable" },
+                    { label: "ပြင်မရ", value: "unfixable" },
+                    { label: "မပြင်တော့ပါ", value: "cancelled" },
                   ]}
                 />
                 <ServiceInput

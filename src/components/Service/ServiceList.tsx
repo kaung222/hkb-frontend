@@ -95,6 +95,18 @@ const ServiceList: React.FC<ServiceListProps> = ({ service }) => {
         return "ပြင်နေဆဲ";
     }
   };
+  const getCondition = (condition: string) => {
+    switch (condition) {
+      case "fixable":
+        return "ပြင်ရ";
+      case "unfixable":
+        return "ပြင်မရ";
+      case "cancelled":
+        return "မပြင်တော့ပါ";
+      default:
+        return condition;
+    }
+  };
   return (
     <Card className="overflow-hidden shadow-xl">
       <CardContent className="p-0">
@@ -190,7 +202,7 @@ const ServiceList: React.FC<ServiceListProps> = ({ service }) => {
                     />
                     <CustomTableCell label={item.technician} />
                     <CustomTableCell label={getStatus(item.status)} />
-                    <CustomTableCell label={item.condition} />
+                    <CustomTableCell label={getCondition(item.condition)} />
                     <CustomTableCell
                       label={item.items.map((i) => i.name).join(",")}
                     />

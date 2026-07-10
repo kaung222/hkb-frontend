@@ -29,7 +29,7 @@ export const AddServiceSchema = z.object({
     .enum(["retrieved", "pending", "completed", "in_progress", "cancelled"])
     .optional(), // Update with possible statuses
   expense: z.number().optional(),
-  condition: z.string().optional(),
+  condition: z.enum(["fixable", "unfixable", "cancelled"]), // enum fixable, unfixable, cancelled
   paidAmount: z
     .preprocess((val) => {
       // Convert input to a number if it's a string

@@ -62,7 +62,7 @@ export type Service = {
   status: Status; // status is mandatory, and it's an enum
   expense?: number; // optional, as it's nullable
   retrievedDate?: string; // optional, as it's nullable
-  condition?: string; // optional, as it's nullable
+  condition?: "fixable" | "unfixable" | "cancelled"; // optional, as it's nullable
   paidAmount?: number; // optional, as it's nullable
   discount?: number; // optional, discount percentage
   isRetrieved?: string; // optional, as it's nullable
