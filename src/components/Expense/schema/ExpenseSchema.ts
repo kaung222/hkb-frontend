@@ -19,7 +19,13 @@ export const ExpenseSchema = z.object({
     )
     .optional(),
   date: z.string().optional(),
-  branchId: z.number().min(1, "Branch is required"),
+  branchId: z.preprocess(
+    (val) => {
+      if (typeof val === "string") return parseInt(val);
+      return val;
+    },
+    z.number().min(1, "Branch is required"),
+  ),
   id: z.number().optional(),
 });
 
