@@ -11,6 +11,8 @@ export type Expense = {
   items?: ExpenseItem[];
   date: string;
   branchId: number;
+  type: "general" | "damage";
+  serviceId?: number | null;
   branch?: {
     id: number;
     name: string;

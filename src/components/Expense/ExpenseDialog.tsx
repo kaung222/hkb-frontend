@@ -24,9 +24,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../ui/select";
-import { useCreateExpense } from "@/api/expense/expense.mutation";
-import { useGerBraches } from "@/api/branch/branch.query";
+import { useCreateExpense, useUpdateExpense } from "@/api/expense/expense.mutation";
 import { dialogKeys } from "@/constants/general.const";
+import { useGerBraches } from "@/api/branch/branch.query";
 import { Textarea } from "../ui/textarea";
 import { useCurrentUser } from "@/api/user/current-user";
 import { PlusCircleIcon } from "lucide-react";
@@ -39,6 +39,7 @@ export default function ExpenseDialog({ form, dialogKey }: Props) {
   const { isOpen, handleDialogChange, closeDialog } = useDialogStore();
   const { data: shops, isLoading } = useGerBraches();
   const { mutate, isPending } = useCreateExpense();
+  const { mutate: updateExpense, isPending: isUpdating } = useUpdateExpense();
   const { data: currentUser } = useCurrentUser();
 
   const { fields, append, remove } = useFieldArray({
@@ -71,12 +72,17 @@ export default function ExpenseDialog({ form, dialogKey }: Props) {
         : new Date().toISOString(),
     };
 
+    const onSuccess = () => {
+      closeDialog(dialogKey);
+      form.reset();
+    };
+    if (dialogKey === dialogKeys.editExpense && data.id) {
+      updateExpense({ id: data.id.toString(), payload }, { onSuccess });
+      return;
+    }
     mutate(payload, {
       onSuccess: () => {
-        console.log("success expense created");
-        closeDialog(dialogKeys.addNewExpense);
-        closeDialog(dialogKeys.editExpense);
-        form.reset();
+        onSuccess();
       },
     });
   };
@@ -86,7 +92,7 @@ export default function ExpenseDialog({ form, dialogKey }: Props) {
       open={isOpen(dialogKey)}
       onOpenChange={(e) => {
         handleDialogChange(dialogKey, e);
-        form.reset({});
+        if (!e) form.reset();
       }}
     >
       <DialogContent className="max-w-2xl">
@@ -111,6 +117,27 @@ export default function ExpenseDialog({ form, dialogKey }: Props) {
                 </FormItem>
               )}
             />
+
+            <FormField
+              control={form.control}
+              name="type"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Type</FormLabel>
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                    <SelectContent>
+                      <SelectItem value="general">General</SelectItem>
+                      <SelectItem value="damage">Damage</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            {form.watch("serviceId") != null && (
+              <p className="text-sm text-muted-foreground">Linked service: {form.watch("serviceId")}</p>
+            )}
 
             <div className="space-y-2">
               <div className="flex items-center justify-between">
@@ -236,7 +263,7 @@ export default function ExpenseDialog({ form, dialogKey }: Props) {
                     <FormLabel>Branch</FormLabel>
                     <Select
                       onValueChange={field.onChange}
-                      defaultValue={field.value.toString()}
+                      value={field.value?.toString()}
                     >
                       <FormControl>
                         <SelectTrigger>
@@ -264,8 +291,8 @@ export default function ExpenseDialog({ form, dialogKey }: Props) {
                 )}
               />
             )}
-            <Button type="submit" className="w-full" disabled={isPending}>
-              {isPending ? "Saving..." : "Save"}
+            <Button type="submit" className="w-full" disabled={isPending || isUpdating}>
+              {isPending || isUpdating ? "Saving..." : "Save"}
             </Button>
           </form>
         </Form>

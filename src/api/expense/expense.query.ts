@@ -25,6 +25,7 @@ export const useGetExpenses = () => {
     parseAsString.withDefault("day")
   );
   const [page] = useQueryState("page", parseAsString.withDefault("1"));
+  const [type] = useQueryState("type", parseAsString.withDefault("all"));
 
   const selectedYear = parseInt(year);
   const startDate = startOfMonth(new Date(selectedYear, parseInt(month) - 1));
@@ -50,6 +51,7 @@ export const useGetExpenses = () => {
       computedEndDate,
       branchId,
       page,
+      type,
     ],
     queryFn: async () => {
       const params = new URLSearchParams();
@@ -61,6 +63,7 @@ export const useGetExpenses = () => {
       params.append("startDate", computedStartDate);
       params.append("endDate", computedEndDate);
       params.append("page", page);
+      if (type !== "all") params.append("type", type);
 
       const queryString = params.toString();
       const url = queryString ? `expenses?${queryString}` : "expenses";

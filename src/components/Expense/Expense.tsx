@@ -26,6 +26,8 @@ import { DatePickerDemo } from "../common/DatePicker";
 import { useCurrentUser } from "@/api/user/current-user";
 import { parseAsString, useQueryState } from "nuqs";
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import { AlertDialogApp } from "../common/AlertDialogApp";
 import {
   Pagination,
   PaginationContent,
@@ -84,6 +86,10 @@ const Expenses = () => {
     parseAsString.withDefault("day"),
   );
   const [page, setPage] = useQueryState("page", parseAsString.withDefault("1"));
+  const [type, setType] = useQueryState(
+    "type",
+    parseAsString.withDefault("all"),
+  );
 
   const {
     data: expensesResponse,
@@ -103,6 +109,8 @@ const Expenses = () => {
     defaultValues: {
       id: undefined,
       name: "",
+      type: "general",
+      serviceId: null,
       // amount: 0,
       notes: "",
       items: [],
@@ -119,6 +127,8 @@ const Expenses = () => {
     form.reset({
       id: expense.id,
       name: expense.name,
+      type: expense.type || "general",
+      serviceId: expense.serviceId ?? null,
       // amount: expense.amount,
       notes: expense.notes || "",
       items: expense.items || [],
@@ -138,16 +148,36 @@ const Expenses = () => {
   // reset to first page whenever the filters change
   useEffect(() => {
     setPage("1");
-  }, [branch, date, month, year, filterMode]);
+  }, [branch, date, month, year, filterMode, type]);
 
   const columns = [
+    {
+      label: "Type",
+      renderCell: (expense: Expense) =>
+        expense.type === "damage" ? "Damage" : "General",
+    },
+    {
+      label: "Service",
+      renderCell: (expense: Expense) =>
+        expense.type === "damage" && expense.serviceId ? (
+          <Link
+            to={`/services/${expense.serviceId}/for/user`}
+            className="text-primary underline"
+            onClick={(event) => event.stopPropagation()}
+          >
+            View service #{expense.serviceId}
+          </Link>
+        ) : (
+          "-"
+        ),
+    },
     {
       label: "Name",
       renderCell: (expense: Expense) => expense.name,
     },
     {
       label: "Amount",
-      renderCell: (expense: Expense) => `$${expense.amount.toFixed(2)}`,
+      renderCell: (expense: Expense) => `${expense.amount}`,
     },
     {
       label: "Items",
@@ -174,22 +204,27 @@ const Expenses = () => {
       label: "Actions",
       renderCell: (expense: Expense) => (
         <div className="space-x-3">
-          <Button
-            variant="outline"
-            onClick={() => {
-              setDialogKey(dialogKeys.editExpense);
-              handleEdit(expense);
-              openDialog(dialogKeys.editExpense);
-            }}
-          >
-            Edit
-          </Button>
-          <Button
-            variant="destructive"
-            onClick={() => handleDelete(expense.id)}
-          >
-            Delete
-          </Button>
+          {currentUser?.role === "admin" && (
+            <Button
+              variant="outline"
+              onClick={() => {
+                setDialogKey(dialogKeys.editExpense);
+                handleEdit(expense);
+                openDialog(dialogKeys.editExpense);
+              }}
+            >
+              Edit
+            </Button>
+          )}
+          {(expense.type !== "damage" || currentUser?.role === "admin") && (
+            <AlertDialogApp
+              trigger={<Button variant="destructive">Delete</Button>}
+              onConfirm={() => handleDelete(expense.id)}
+              buttonText="Delete"
+            >
+              Delete “{expense.name}”? This action cannot be undone.
+            </AlertDialogApp>
+          )}
         </div>
       ),
     },
@@ -203,7 +238,14 @@ const Expenses = () => {
           onClick={() => {
             setDialogKey(dialogKeys.addNewExpense);
             openDialog(dialogKeys.addNewExpense);
-            form.reset({ branchId: user.branchId });
+            form.reset({
+              branchId: user.branchId,
+              type: "general",
+              serviceId: null,
+              name: "",
+              items: [],
+              notes: "",
+            });
           }}
         >
           <PlusCircleIcon />
@@ -287,8 +329,19 @@ const Expenses = () => {
           </Select>
         )}
 
+        <Select value={type} onValueChange={setType}>
+          <SelectTrigger className="w-[160px] rounded-lg border-gray-300 shadow-sm">
+            <SelectValue placeholder="Filter by type" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All types</SelectItem>
+            <SelectItem value="general">General</SelectItem>
+            <SelectItem value="damage">Damage</SelectItem>
+          </SelectContent>
+        </Select>
+
         <div className="ml-auto text-lg font-semibold">
-          Total: ${totalAmount.toFixed(2)}
+          Total: MMK{totalAmount.toFixed(2)}
         </div>
       </div>
 

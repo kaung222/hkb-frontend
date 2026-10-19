@@ -2,6 +2,8 @@ import { z } from "zod";
 
 export const ExpenseSchema = z.object({
   name: z.string().min(1, "Expense name is required"),
+  type: z.enum(["general", "damage"]).default("general"),
+  serviceId: z.number().nullable().optional(),
   // amount: z.number().min(0, "Amount must be positive"),
   notes: z.string().optional(),
   items: z

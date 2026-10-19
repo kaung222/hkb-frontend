@@ -37,6 +37,8 @@ import { AlertDialogApp } from "../common/AlertDialogApp";
 import { format, formatDate } from "date-fns";
 import { CustomerSelectSection } from "./CustomerSelectSection";
 import { useGerBraches } from "@/api/branch/branch.query";
+import ExpenseDialog from "@/components/Expense/ExpenseDialog";
+import { ExpenseFormData, ExpenseSchema } from "@/components/Expense/schema/ExpenseSchema";
 
 enum Status {
   RETRIEVED = "retrieved",
@@ -172,6 +174,29 @@ export function EditServiceDialog({
   const [spareParts, setSpareParts] = useState<SparePart[]>([]);
   const { mutate } = useUpdateService(currentServiceDetail.id);
   const { mutate: deleteService } = useDeleteService();
+  const damageForm = useForm<ExpenseFormData>({
+    resolver: zodResolver(ExpenseSchema),
+    defaultValues: { type: "damage", serviceId: null, name: "", items: [], notes: "" },
+  });
+  const handleRecordDamage = () => {
+    const parts = currentServiceDetail.items || [];
+    const items = parts.length > 0
+      ? parts.map((item) => ({ name: item.name, price: Number(item.price) || 0 }))
+      : currentServiceDetail.expense > 0
+        ? [{ name: "Service items", price: currentServiceDetail.expense }]
+        : [];
+    damageForm.reset({
+      type: "damage",
+      serviceId: currentServiceDetail.id,
+      branchId: currentServiceDetail.branchId,
+      name: `Damage - ${currentServiceDetail.code || currentServiceDetail.id}`,
+      items,
+      notes: "",
+      date: new Date().toISOString(),
+    });
+    closeDialog(dialogKeys.serviceDetail);
+    openDialog(dialogKeys.damageExpense);
+  };
   const form = useForm({
     resolver: zodResolver(AddServiceSchema),
     defaultValues: {
@@ -665,6 +690,11 @@ export function EditServiceDialog({
                 />
               </div>
               <DialogFooter>
+                {currentUser?.role !== "technician" && (
+                  <Button type="button" variant="outline" onClick={handleRecordDamage}>
+                    Record as damage
+                  </Button>
+                )}
                 <Button
                   onClick={() => closeDialog(dialogKeys.serviceDetail)}
                   type="button"
@@ -725,6 +755,7 @@ export function EditServiceDialog({
           </Form>
         </DialogContent>
       </Dialog>
+      <ExpenseDialog form={damageForm} dialogKey={dialogKeys.damageExpense} />
     </>
   );
 }
