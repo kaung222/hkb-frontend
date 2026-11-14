@@ -60,7 +60,7 @@ const yearOptions = [
   { label: "2027", value: "2027" },
 ];
 
-const Expenses = () => {
+const Expenses = ({ expenseType = "general" }: { expenseType?: "general" | "damage" }) => {
   const { openDialog } = useDialogStore();
   const { data: currentUser } = useCurrentUser();
   const { data: shops } = useGerBraches();
@@ -86,17 +86,13 @@ const Expenses = () => {
     parseAsString.withDefault("day"),
   );
   const [page, setPage] = useQueryState("page", parseAsString.withDefault("1"));
-  const [type, setType] = useQueryState(
-    "type",
-    parseAsString.withDefault("all"),
-  );
 
   const {
     data: expensesResponse,
     isLoading,
     isError,
     error,
-  } = useGetExpenses();
+  } = useGetExpenses(expenseType);
   const expenses = expensesResponse?.data || [];
   const totalAmount = expensesResponse?.totalAmount || 0;
   const total = expensesResponse?.total || 0;
@@ -109,7 +105,7 @@ const Expenses = () => {
     defaultValues: {
       id: undefined,
       name: "",
-      type: "general",
+      type: expenseType,
       serviceId: null,
       // amount: 0,
       notes: "",
@@ -148,7 +144,7 @@ const Expenses = () => {
   // reset to first page whenever the filters change
   useEffect(() => {
     setPage("1");
-  }, [branch, date, month, year, filterMode, type]);
+  }, [branch, date, month, year, filterMode, expenseType]);
 
   const columns = [
     {
@@ -232,6 +228,9 @@ const Expenses = () => {
 
   return (
     <div className="mx-auto p-8">
+      <h1 className="mb-5 text-2xl font-semibold">
+        {expenseType === "damage" ? "Damage" : "Expenses"}
+      </h1>
       <div className="flex flex-wrap gap-3 items-center">
         <Button
           variant="outline"
@@ -240,7 +239,7 @@ const Expenses = () => {
             openDialog(dialogKeys.addNewExpense);
             form.reset({
               branchId: user.branchId,
-              type: "general",
+              type: expenseType,
               serviceId: null,
               name: "",
               items: [],
@@ -249,7 +248,7 @@ const Expenses = () => {
           }}
         >
           <PlusCircleIcon />
-          Add new expense
+          Add new {expenseType === "damage" ? "damage" : "expense"}
         </Button>
 
         <div className="flex items-center gap-2">
@@ -329,17 +328,6 @@ const Expenses = () => {
           </Select>
         )}
 
-        <Select value={type} onValueChange={setType}>
-          <SelectTrigger className="w-[160px] rounded-lg border-gray-300 shadow-sm">
-            <SelectValue placeholder="Filter by type" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All types</SelectItem>
-            <SelectItem value="general">General</SelectItem>
-            <SelectItem value="damage">Damage</SelectItem>
-          </SelectContent>
-        </Select>
-
         <div className="ml-auto text-lg font-semibold">
           Total: MMK{totalAmount.toFixed(2)}
         </div>
@@ -400,7 +388,7 @@ const Expenses = () => {
         )}
       </div>
 
-      <ExpenseDialog form={form} dialogKey={dialogKey} />
+      <ExpenseDialog form={form} dialogKey={dialogKey} expenseType={expenseType} />
     </div>
   );
 };

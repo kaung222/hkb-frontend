@@ -10,6 +10,7 @@ import {
   USER,
   CUSTOMER,
   EXPENSE,
+  DAMAGE,
 } from "./constants/pathname.const.ts";
 import Layout from "./components/Layout";
 import DashBoardPage from "./pages/DashBoardPage";
@@ -23,6 +24,7 @@ import ServiceDetails from "./components/Service/service-detail-for-user.tsx";
 import SettingsPage from "./pages/SettingsPage";
 import CustomerPage from "./pages/CustomerPage";
 import ExpensePage from "./pages/ExpensePage";
+import DamagePage from "./pages/DamagePage";
 
 export const router = createBrowserRouter([
   {
@@ -65,6 +67,10 @@ export const router = createBrowserRouter([
       {
         element: <ExpensePage />,
         path: EXPENSE,
+      },
+      {
+        element: <DamagePage />,
+        path: DAMAGE,
       },
     ],
   },

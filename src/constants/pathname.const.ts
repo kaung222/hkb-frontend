@@ -9,3 +9,4 @@ export const USER = `/user`;
 export const SETTINGS = "/settings";
 export const CUSTOMER = "/customer";
 export const EXPENSE = "/expense";
+export const DAMAGE = "/damage";

@@ -8,6 +8,7 @@ import {
   UserPlusIcon,
   Users,
   Receipt,
+  ShieldAlert,
 } from "lucide-react";
 
 import {
@@ -31,6 +32,7 @@ import {
   USER,
   CUSTOMER,
   EXPENSE,
+  DAMAGE,
 } from "@/constants/pathname.const";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "./ui/button";
@@ -70,6 +72,12 @@ const items = [
     title: "Expenses",
     url: EXPENSE,
     icon: Receipt,
+    role: ["admin", "reception"],
+  },
+  {
+    title: "Damage",
+    url: DAMAGE,
+    icon: ShieldAlert,
     role: ["admin", "reception"],
   },
 

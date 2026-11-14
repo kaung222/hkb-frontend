@@ -34,8 +34,9 @@ import { PlusCircleIcon } from "lucide-react";
 interface Props {
   form: UseFormReturn<ExpenseFormData, any, undefined>;
   dialogKey: string;
+  expenseType?: "general" | "damage";
 }
-export default function ExpenseDialog({ form, dialogKey }: Props) {
+export default function ExpenseDialog({ form, dialogKey, expenseType }: Props) {
   const { isOpen, handleDialogChange, closeDialog } = useDialogStore();
   const { data: shops, isLoading } = useGerBraches();
   const { mutate, isPending } = useCreateExpense();
@@ -64,6 +65,7 @@ export default function ExpenseDialog({ form, dialogKey }: Props) {
     );
     const payload = {
       ...data,
+      type: expenseType ?? data.type,
       items: normalizedItems,
       branchId: data.branchId,
       amount: computedAmount,
@@ -97,7 +99,7 @@ export default function ExpenseDialog({ form, dialogKey }: Props) {
     >
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Expense</DialogTitle>
+          <DialogTitle>{expenseType === "damage" ? "Damage" : "Expense"}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form
@@ -118,7 +120,7 @@ export default function ExpenseDialog({ form, dialogKey }: Props) {
               )}
             />
 
-            <FormField
+            {!expenseType && <FormField
               control={form.control}
               name="type"
               render={({ field }) => (
@@ -134,7 +136,7 @@ export default function ExpenseDialog({ form, dialogKey }: Props) {
                   <FormMessage />
                 </FormItem>
               )}
-            />
+            />}
             {form.watch("serviceId") != null && (
               <p className="text-sm text-muted-foreground">Linked service: {form.watch("serviceId")}</p>
             )}
