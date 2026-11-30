@@ -43,6 +43,7 @@ import {
   ExpenseSchema,
 } from "@/components/Expense/schema/ExpenseSchema";
 import { toast } from "sonner";
+import ServiceChangeHistoryDialog from "./ServiceChangeHistoryDialog";
 
 enum Status {
   RETRIEVED = "retrieved",
@@ -179,6 +180,7 @@ export function EditServiceDialog({
     () => currentServiceDetail.items || [],
   );
   const [itemsDirty, setItemsDirty] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const { mutate, isPending: isUpdatePending } = useUpdateService(
     currentServiceDetail.id,
   );
@@ -735,6 +737,15 @@ export function EditServiceDialog({
                 />
               </div>
               <DialogFooter>
+                {currentUser?.role === "admin" && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setHistoryOpen(true)}
+                  >
+                    Change history
+                  </Button>
+                )}
                 {currentUser?.role !== "technician" && (
                   <Button
                     type="button"
@@ -805,6 +816,13 @@ export function EditServiceDialog({
           </Form>
         </DialogContent>
       </Dialog>
+      {currentUser?.role === "admin" && (
+        <ServiceChangeHistoryDialog
+          serviceId={currentServiceDetail.id}
+          open={historyOpen}
+          onOpenChange={setHistoryOpen}
+        />
+      )}
       <ExpenseDialog form={damageForm} dialogKey={dialogKeys.damageExpense} />
     </>
   );

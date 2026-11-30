@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import api from "../api";
-import { Service } from "@/types/service";
+import { Service, ServiceChangeHistory } from "@/types/service";
 import { useState } from "react";
 import { parseAsString, useQueryState } from "nuqs";
 import {
@@ -26,31 +26,31 @@ export const useGetServiceQuery = () => {
   const { data: user } = useCurrentUser();
   const [date, setDate] = useQueryState(
     "date",
-    parseAsString.withDefault(format(new Date(), "yyyy-MM-dd"))
+    parseAsString.withDefault(format(new Date(), "yyyy-MM-dd")),
   );
 
   const [branch, setBranch] = useQueryState(
     "branch",
-    parseAsString.withDefault("1")
+    parseAsString.withDefault("1"),
   );
   const [month, setMonth] = useQueryState(
     "month",
-    parseAsString.withDefault("01")
+    parseAsString.withDefault("01"),
   );
 
   const [year, setYear] = useQueryState(
     "year",
-    parseAsString.withDefault(new Date().getFullYear().toString())
+    parseAsString.withDefault(new Date().getFullYear().toString()),
   );
   const selectedYear = parseInt(year);
   const [filterMode, setFilterMode] = useQueryState(
     "filterMode",
-    parseAsString.withDefault("day")
+    parseAsString.withDefault("day"),
   );
 
   const [queryMode, setQueryMode] = useQueryState(
     "queryMode",
-    parseAsString.withDefault("createdDate")
+    parseAsString.withDefault("createdDate"),
   );
 
   const startDate = startOfMonth(new Date(selectedYear, parseInt(month) - 1));
@@ -107,17 +107,31 @@ export const useGetSingleService = () => {
 
 export const useGetCustomerServiceHistory = (
   customerId?: number | null,
-  enabled = true
+  enabled = true,
 ) => {
   return useQuery<Service[]>({
     queryKey: ["GetCustomerServiceHistory", customerId],
     queryFn: async () => {
-      return api
-        .get(`/services/${customerId}/history`)
-        .then((res) => res.data);
+      return api.get(`/services/${customerId}/history`).then((res) => res.data);
     },
     enabled: enabled && !!customerId,
     staleTime: 1000 * 60 * 5,
+  });
+};
+
+export const useGetServiceAuditHistory = (
+  serviceId: number,
+  enabled = true,
+) => {
+  return useQuery<ServiceChangeHistory[]>({
+    queryKey: ["GetServiceAuditHistory", serviceId],
+    queryFn: async () => {
+      return api
+        .get(`/services/${serviceId}/audit-history`)
+        .then((res) => res.data);
+    },
+    enabled: enabled && !!serviceId,
+    staleTime: 0,
   });
 };
 
@@ -126,31 +140,31 @@ export const useGetUnretrivedServices = () => {
   const { data: shops } = useGerBraches();
   const [date, setDate] = useQueryState(
     "date",
-    parseAsString.withDefault(format(new Date(), "yyyy-MM-dd"))
+    parseAsString.withDefault(format(new Date(), "yyyy-MM-dd")),
   );
   const [year, setYear] = useQueryState(
     "year",
-    parseAsString.withDefault(new Date().getFullYear().toString())
+    parseAsString.withDefault(new Date().getFullYear().toString()),
   );
   const selectedYear = parseInt(year);
 
   const [branch, setBranch] = useQueryState(
     "branch",
-    parseAsString.withDefault("1")
+    parseAsString.withDefault("1"),
   );
   const [month, setMonth] = useQueryState(
     "month",
-    parseAsString.withDefault("01")
+    parseAsString.withDefault("01"),
   );
 
   const [filterMode, setFilterMode] = useQueryState(
     "filterMode",
-    parseAsString.withDefault("day")
+    parseAsString.withDefault("day"),
   );
 
   const [queryMode, setQueryMode] = useQueryState(
     "queryMode",
-    parseAsString.withDefault("createdDate")
+    parseAsString.withDefault("createdDate"),
   );
 
   const startDate = startOfMonth(new Date(selectedYear, parseInt(month) - 1));

@@ -88,3 +88,15 @@ export type SparePart = {
   name: string;
   price: number;
 };
+
+export type ServiceChangeHistory = {
+  id: number;
+  serviceId: number;
+  action: string;
+  beforeData: Record<string, unknown> | null;
+  afterData: Record<string, unknown>;
+  changedById: string | null;
+  changedByName: string;
+  changedByRole: "admin" | "technician" | "reception";
+  createdAt: string;
+};
