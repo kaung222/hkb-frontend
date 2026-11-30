@@ -38,7 +38,11 @@ import { format, formatDate } from "date-fns";
 import { CustomerSelectSection } from "./CustomerSelectSection";
 import { useGerBraches } from "@/api/branch/branch.query";
 import ExpenseDialog from "@/components/Expense/ExpenseDialog";
-import { ExpenseFormData, ExpenseSchema } from "@/components/Expense/schema/ExpenseSchema";
+import {
+  ExpenseFormData,
+  ExpenseSchema,
+} from "@/components/Expense/schema/ExpenseSchema";
+import { toast } from "sonner";
 
 enum Status {
   RETRIEVED = "retrieved",
@@ -171,20 +175,35 @@ export function EditServiceDialog({
     openDialog(dialogKeys.getVoucher);
   };
   const { data: branches } = useGerBraches();
-  const [spareParts, setSpareParts] = useState<SparePart[]>([]);
-  const { mutate } = useUpdateService(currentServiceDetail.id);
+  const [spareParts, setSpareParts] = useState<SparePart[]>(
+    () => currentServiceDetail.items || [],
+  );
+  const [itemsDirty, setItemsDirty] = useState(false);
+  const { mutate, isPending: isUpdatePending } = useUpdateService(
+    currentServiceDetail.id,
+  );
   const { mutate: deleteService } = useDeleteService();
   const damageForm = useForm<ExpenseFormData>({
     resolver: zodResolver(ExpenseSchema),
-    defaultValues: { type: "damage", serviceId: null, name: "", items: [], notes: "" },
+    defaultValues: {
+      type: "damage",
+      serviceId: null,
+      name: "",
+      items: [],
+      notes: "",
+    },
   });
   const handleRecordDamage = () => {
     const parts = currentServiceDetail.items || [];
-    const items = parts.length > 0
-      ? parts.map((item) => ({ name: item.name, price: Number(item.price) || 0 }))
-      : currentServiceDetail.expense > 0
-        ? [{ name: "Service items", price: currentServiceDetail.expense }]
-        : [];
+    const items =
+      parts.length > 0
+        ? parts.map((item) => ({
+            name: item.name,
+            price: Number(item.price) || 0,
+          }))
+        : currentServiceDetail.expense > 0
+          ? [{ name: "Service items", price: currentServiceDetail.expense }]
+          : [];
     damageForm.reset({
       type: "damage",
       serviceId: currentServiceDetail.id,
@@ -263,6 +282,7 @@ export function EditServiceDialog({
   useEffect(() => {
     if (currentServiceDetail) {
       setSpareParts(currentServiceDetail.items || []);
+      setItemsDirty(false);
       const payload = {
         code: currentServiceDetail.code || undefined,
         username: currentServiceDetail.username || undefined,
@@ -337,29 +357,54 @@ export function EditServiceDialog({
   }, [form]);
 
   const handleEditService = (values: AddServiceValuesType) => {
+    if (!navigator.onLine) {
+      toast.error(
+        "You are offline. Your changes are still in this form; reconnect before saving.",
+      );
+      return;
+    }
+
     const retrievedDate = values.retrievedDate
       ? new Date(values.retrievedDate)
       : new Date();
+
+    const items = spareParts.map((item) => ({
+      name: item.name,
+      price: item.price,
+    }));
 
     mutate(
       {
         ...values,
         // paidAmount: values.condition !== "ပြင်ရ" ? 0 : values.paidAmount,
         // price: values.condition !== "ပြင်ရ" ? 0 : values.price,
-        items: spareParts.map((item) => ({
-          name: item.name,
-          price: item.price,
-        })),
+        // Omitting unchanged items prevents a temporarily empty UI state from
+        // replacing the items already stored on the service.
+        ...(itemsDirty ? { items } : {}),
         retrievedDate,
         // createdAt: new Date(values.createdAt),
       },
       {
         onSuccess: () => {
           setSpareParts([]);
+          setItemsDirty(false);
           closeDialog(dialogKeys.serviceDetail);
+          toast.success("Service saved successfully.");
+        },
+        onError: () => {
+          toast.error(
+            "The save could not be confirmed. Your changes are still in this form; check your connection and refresh before retrying.",
+          );
         },
       },
     );
+  };
+
+  const handleSparePartsChange: React.Dispatch<
+    React.SetStateAction<SparePart[]>
+  > = (action) => {
+    setItemsDirty(true);
+    setSpareParts(action);
   };
 
   const isEditable = () => {
@@ -678,7 +723,7 @@ export function EditServiceDialog({
                 />
                 <SparePartsSection
                   spareParts={spareParts}
-                  setSpareParts={setSpareParts}
+                  setSpareParts={handleSparePartsChange}
                 />
                 <ServiceInput
                   type="date"
@@ -691,7 +736,11 @@ export function EditServiceDialog({
               </div>
               <DialogFooter>
                 {currentUser?.role !== "technician" && (
-                  <Button type="button" variant="outline" onClick={handleRecordDamage}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleRecordDamage}
+                  >
                     Record as damage
                   </Button>
                 )}
@@ -728,13 +777,14 @@ export function EditServiceDialog({
 
                 <Button
                   disabled={
-                    currentServiceDetail?.retrievedDate !== null &&
-                    currentUser?.role !== "admin"
+                    isUpdatePending ||
+                    (currentServiceDetail?.retrievedDate !== null &&
+                      currentUser?.role !== "admin")
                   }
                   type="submit"
                   className="transition-colors duration-200 text-white rounded-lg shadow-sm"
                 >
-                  {loading ? (
+                  {isUpdatePending ? (
                     <Loader2 className="animate-spin h-5 w-5" />
                   ) : (
                     "Save"

@@ -5,7 +5,6 @@ import {
   // AddServicePayloadType,
   AddServiceValuesType,
 } from "@/components/Service/schema/ServiceSchema";
-import { formatDate } from "date-fns";
 
 const queryKey = ["GetServices"];
 export const useAddServiceMutation = () => {
@@ -57,13 +56,19 @@ export const useUpdateService = (id: number) => {
   return useMutation<any, ErrorResponse, AddServiceValuesType>({
     mutationFn: async (data: AddServiceValuesType) =>
       await api
-        .patch(`/services/` + id, {
-          ...data,
-          retrieveDate: data?.retrievedDate,
-        })
+        .patch(
+          `/services/` + id,
+          {
+            ...data,
+            retrieveDate: data?.retrievedDate,
+          },
+          {
+            timeout: 20_000,
+          },
+        )
         .then((res) => res.data),
-    onSuccess: async () => {
-      return await queryClient.invalidateQueries({
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
         queryKey,
         exact: false,
       });
